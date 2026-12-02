@@ -233,6 +233,20 @@ void main() {
     expect(regex.matchesSubstring('xaby'), isFalse);
   });
 
+  test('Full and substring matches add no capture groups', () {
+    final regexp = IRegexp('ab|cd');
+    final full = regexp.toRegExp();
+    final substring = regexp.toSubstringRegExp();
+
+    expect(full.firstMatch('ab')?.groupCount, 0);
+    expect(full.firstMatch('cd')?.groupCount, 0);
+    expect(full.hasMatch('abx'), isFalse);
+    expect(full.hasMatch('xcd'), isFalse);
+
+    expect(substring.firstMatch('xaby')?.groupCount, 0);
+    expect(substring.firstMatch('xcdy')?.groupCount, 0);
+  });
+
   test('Full and partial match', () {
     final regex = IRegexp(r'ab+');
     expect(regex.toRegExp().hasMatch('ab'), isTrue);
