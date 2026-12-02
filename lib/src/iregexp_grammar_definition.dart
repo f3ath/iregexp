@@ -52,7 +52,7 @@ class IRegexpGrammarDefinition extends GrammarDefinition<String> {
   //  / %x2F-3E ; '/'-'>'
   //  / %x40-5A ; '@'-'Z'
   //  / %x5E-7A ; '^'-'z'
-  //  / %x7E-10FFFF )
+  //  / %x7E-D7FF / %xE000-10FFFF )
   Parser<String> normalChar() => [
     anyOf(r'^$').map(RegExp.escape),
     range('\x00', '\x27'),
@@ -61,7 +61,8 @@ class IRegexpGrammarDefinition extends GrammarDefinition<String> {
     range('\x40', '\x5A'),
     range('\x5E', '\x7A'),
     range('\x7E', '\xFF'),
-    range('\u{100}', '\u{FFFF}'),
+    range('\u0100', '\uD7FF'),
+    range('\uE000', '\uFFFF'),
     surrogatePairs,
   ].toChoiceParser();
 
@@ -113,12 +114,13 @@ class IRegexpGrammarDefinition extends GrammarDefinition<String> {
   ].toChoiceParser();
 
   // CCchar = ( %x00-2C / %x2E-5A ; '.'-'Z'
-  //  / %x5E-10FFFF ) / SingleCharEsc
+  //  / %x5E-D7FF / %xE000-10FFFF ) / SingleCharEsc
   Parser<String> ccchar() => [
     range('\x00', '\x2C'),
     range('\x2E', '\x5A'),
     range('\x5E', '\xFF'),
-    range('\u{100}', '\u{FFFF}'),
+    range('\u0100', '\uD7FF'),
+    range('\uE000', '\uFFFF'),
     surrogatePairs,
     singleCharEsc,
   ].toChoiceParser();
