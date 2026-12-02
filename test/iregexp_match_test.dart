@@ -169,6 +169,9 @@ void main() {
 
   group('invalid regex', () {
     final invalid = [
+      ['[]', 'empty character class'],
+      ['[^]', 'empty negated character class'],
+      ['[a-b-c]', 'unescaped hyphen in the middle of a character class'],
       [r'(?<group>[a-z]+)', 'named groups'],
       [r'[\S ]+', 'character classes'],
       [r'\S+', 'character classes'],

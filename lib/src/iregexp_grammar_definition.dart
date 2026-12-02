@@ -100,7 +100,8 @@ class IRegexpGrammarDefinition extends GrammarDefinition<String> {
   Parser<String> charClassExpr() => [
     char('['),
     char('^').optional().flatten(),
-    (char('-') | cce1()).star().flatten(),
+    (char('-') | cce1()).flatten(),
+    cce1().star().flatten(),
     char('-').optional().flatten(),
     char(']'),
   ].toSequenceParser().flatten();
