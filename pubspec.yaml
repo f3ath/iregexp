@@ -4,7 +4,7 @@ version: 0.2.1
 repository: https://github.com/f3ath/iregexp
 
 environment:
-  sdk: ^3.14.0
+  sdk: ^3.13.0
 dependencies:
   petitparser: ^7.1.0
 
