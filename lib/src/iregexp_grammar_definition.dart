@@ -65,9 +65,7 @@ class IRegexpGrammarDefinition extends GrammarDefinition<String> {
     surrogatePairs,
   ].toChoiceParser();
 
-  // See https://datatracker.ietf.org/doc/html/draft-ietf-jsonpath-iregexp-04#section-5.3
-  // TODO: remove parenthesis when this is released https://github.com/dart-lang/sdk/issues/52182
-  final dot = char('.').map((_) => r'([^\r\n])');
+  final dot = char('.').map((_) => r'[^\r\n]');
 
   // charClass = "." / SingleCharEsc / charClassEsc / charClassExpr
   Parser<String> charClass() => [
