@@ -174,6 +174,8 @@ void main() {
       ['[]', 'empty character class'],
       ['[^]', 'empty negated character class'],
       ['[a-b-c]', 'unescaped hyphen in the middle of a character class'],
+      ['[z-a]', 'reversed character range'],
+      ['a{3,2}', 'reversed quantifier bounds'],
       ['\uD800', 'lone high surrogate outside a character class'],
       ['\uDFFF', 'lone low surrogate outside a character class'],
       ['[\uDBFF]', 'lone high surrogate inside a character class'],

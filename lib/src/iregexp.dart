@@ -3,23 +3,19 @@ import 'package:iregexp/src/iregexp_grammar_definition.dart';
 /// A parsed IRegexp expression which can be applied to a string.
 /// This class implements the rfc9485 specification.
 /// See https://datatracker.ietf.org/doc/rfc9485/
-class IRegexp {
-  /// Creates an instance from a string. The [pattern] is parsed once, and
-  /// the instance may be used many times after that.
-  IRegexp(this.pattern)
-    : _regexp = IRegexpGrammarDefinition.parser.parse(pattern).value;
-
-  /// The pattern used to create this instance.
-  final String pattern;
+class IRegexp(final String pattern) {
+  this {
+    _fullRegExp = _regExp('^($_regexp)\$');
+  }
 
   /// The pattern converted to a RegExp-compatible expression.
-  final String _regexp;
+  final String _regexp = IRegexpGrammarDefinition.parser.parse(pattern).value;
 
-  RegExp? _regExpCached, _substringRegExpCached;
+  late final RegExp _fullRegExp;
+  RegExp? _substringRegExpCached;
 
   /// Returns a [RegExp] which matches the same strings as this [pattern].
-  RegExp toRegExp() =>
-      _regExpCached ?? (_regExpCached = _regExp('^($_regexp)\$'));
+  RegExp toRegExp() => _fullRegExp;
 
   /// Returns a [RegExp] which matches any substrings matched by [pattern].
   RegExp toSubstringRegExp() =>
