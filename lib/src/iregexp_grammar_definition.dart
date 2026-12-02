@@ -54,6 +54,7 @@ class IRegexpGrammarDefinition extends GrammarDefinition<String> {
   //  / %x5E-7A ; '^'-'z'
   //  / %x7E-10FFFF )
   Parser<String> normalChar() => [
+    anyOf(r'^$').map(RegExp.escape),
     range('\x00', '\x27'),
     range('\x2C', '\x2D'),
     range('\x2F', '\x3E'),

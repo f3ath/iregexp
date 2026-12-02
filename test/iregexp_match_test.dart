@@ -195,6 +195,22 @@ void main() {
     }
   });
 
+  test('Caret outside a character class is literal', () {
+    final regex = IRegexp(r'^ab');
+    expect(regex.matches(r'^ab'), isTrue);
+    expect(regex.matches('ab'), isFalse);
+    expect(regex.matchesSubstring(r'x^aby'), isTrue);
+    expect(regex.matchesSubstring('ab'), isFalse);
+  });
+
+  test('Dollar outside a character class is literal', () {
+    final regex = IRegexp(r'ab$');
+    expect(regex.matches(r'ab$'), isTrue);
+    expect(regex.matches('ab'), isFalse);
+    expect(regex.matchesSubstring(r'xab$y'), isTrue);
+    expect(regex.matchesSubstring('ab'), isFalse);
+  });
+
   test('Full and partial match', () {
     final regex = IRegexp(r'ab+');
     expect(regex.toRegExp().hasMatch('ab'), isTrue);

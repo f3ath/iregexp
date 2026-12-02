@@ -4,9 +4,9 @@ version: 0.2.1
 repository: https://github.com/f3ath/iregexp
 
 environment:
-  sdk: ^3.8.0
+  sdk: ^3.14.0
 dependencies:
-  petitparser: ^7.0.0
+  petitparser: ^7.1.0
 
 dev_dependencies:
   lints: ^6.0.0
