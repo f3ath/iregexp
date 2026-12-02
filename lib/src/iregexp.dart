@@ -5,6 +5,7 @@ import 'package:iregexp/src/iregexp_grammar_definition.dart';
 /// See https://datatracker.ietf.org/doc/rfc9485/
 class IRegexp(final String pattern) {
   this {
+    // Initialized here to throw on invalid input right away
     _fullRegExp = _regExp('^($_regexp)\$');
   }
 
@@ -12,14 +13,13 @@ class IRegexp(final String pattern) {
   final String _regexp = IRegexpGrammarDefinition.parser.parse(pattern).value;
 
   late final RegExp _fullRegExp;
-  RegExp? _substringRegExpCached;
+  late final RegExp _substringRegExp = _regExp(_regexp);
 
   /// Returns a [RegExp] which matches the same strings as this [pattern].
   RegExp toRegExp() => _fullRegExp;
 
   /// Returns a [RegExp] which matches any substrings matched by [pattern].
-  RegExp toSubstringRegExp() =>
-      _substringRegExpCached ?? (_substringRegExpCached = _regExp(_regexp));
+  RegExp toSubstringRegExp() => _substringRegExp;
 
   /// Checks whether this [pattern] matches the [input].
   bool matches(String input) => toRegExp().hasMatch(input);
