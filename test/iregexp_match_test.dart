@@ -7,11 +7,15 @@ void main() {
       [r'[0-9\.]+', '123', 'match digits and dots'],
       [r'[0-9\.]+', '123.456', 'match digits and dots'],
       [r'a.b', 'a\uD800\uDD01b', 'surrogate pairs: a\uD800\uDD01b'],
+      ['\uD7FF😀\uE000', '\uD7FF😀\uE000', 'literal Unicode scalars'],
+      ['[😀-🙏]', '😂', 'supplementary character class range'],
       [r'a.b', 'a\u2028b', 'dot matches line separator'],
       [r'a.b', 'a\u2029b', 'dot matches paragraph separator'],
       [r'foo|bar', 'foo', 'alternation'],
       [r'[ab]{3}', 'aba', 'exact quantity'],
       [r'[ab]{3,5}', 'abab', 'min and max quantity'],
+      [r'a{02,2}', 'aa', 'equal quantities with leading zeros'],
+      [r'a{2,}', 'aaa', 'open-ended quantity'],
       [r'[^ab]', 'c', 'character class negation'],
       [r'\p{L}', 'a', 'unicode character category letter'],
       [r'\p{Lu}', 'A', 'unicode character category letter uppercase'],
@@ -169,6 +173,16 @@ void main() {
 
   group('invalid regex', () {
     final invalid = [
+      ['[]', 'empty character class'],
+      ['[^]', 'empty negated character class'],
+      ['[a-b-c]', 'unescaped hyphen in the middle of a character class'],
+      ['[z-a]', 'reversed character range'],
+      ['a{3,2}', 'reversed quantifier bounds'],
+      ['a{2147483648,2147483647}', 'large reversed quantifier bounds'],
+      ['\uD800', 'lone high surrogate outside a character class'],
+      ['\uDFFF', 'lone low surrogate outside a character class'],
+      ['[\uDBFF]', 'lone high surrogate inside a character class'],
+      ['[\uDC00]', 'lone low surrogate inside a character class'],
       [r'(?<group>[a-z]+)', 'named groups'],
       [r'[\S ]+', 'character classes'],
       [r'\S+', 'character classes'],
@@ -193,6 +207,44 @@ void main() {
         expect(() => IRegexp(data[0]), throwsFormatException);
       });
     }
+  });
+
+  test('Caret outside a character class is literal', () {
+    final regex = IRegexp(r'^ab');
+    expect(regex.matches(r'^ab'), isTrue);
+    expect(regex.matches('ab'), isFalse);
+    expect(regex.matchesSubstring(r'x^aby'), isTrue);
+    expect(regex.matchesSubstring('ab'), isFalse);
+  });
+
+  test('Dollar outside a character class is literal', () {
+    final regex = IRegexp(r'ab$');
+    expect(regex.matches(r'ab$'), isTrue);
+    expect(regex.matches('ab'), isFalse);
+    expect(regex.matchesSubstring(r'xab$y'), isTrue);
+    expect(regex.matchesSubstring('ab'), isFalse);
+  });
+
+  test('Escaped hyphen outside a character class is literal', () {
+    final regex = IRegexp(r'a\-b');
+    expect(regex.matches('a-b'), isTrue);
+    expect(regex.matches('ab'), isFalse);
+    expect(regex.matchesSubstring('xa-by'), isTrue);
+    expect(regex.matchesSubstring('xaby'), isFalse);
+  });
+
+  test('Full and substring matches add no capture groups', () {
+    final regexp = IRegexp('ab|cd');
+    final full = regexp.toRegExp();
+    final substring = regexp.toSubstringRegExp();
+
+    expect(full.firstMatch('ab')?.groupCount, 0);
+    expect(full.firstMatch('cd')?.groupCount, 0);
+    expect(full.hasMatch('abx'), isFalse);
+    expect(full.hasMatch('xcd'), isFalse);
+
+    expect(substring.firstMatch('xaby')?.groupCount, 0);
+    expect(substring.firstMatch('xcdy')?.groupCount, 0);
   });
 
   test('Full and partial match', () {

@@ -1,12 +1,12 @@
 name: iregexp
 description: "An implementation of RFC 9485 I-Regexp: An Interoperable Regexp Format. Checks the I-Regexp for correctness, allows matching by substring or by entire string."
-version: 0.2.1
+version: 0.3.0
 repository: https://github.com/f3ath/iregexp
 
 environment:
-  sdk: ^3.8.0
+  sdk: ^3.13.0
 dependencies:
-  petitparser: ^7.0.0
+  petitparser: ^7.1.0
 
 dev_dependencies:
   lints: ^6.0.0

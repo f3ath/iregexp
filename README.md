@@ -1,18 +1,27 @@
 # iregexp
-A Dart implementation of [RFC 9485] I-Regexp: An Interoperable Regexp Format
 
-This implementation is validating, that is `IRegexp(pattern)` throws a `formatException` if `pattern` does not conform to I-Regexp.
-Internally it uses the built-in `RegExp` class.
+A Dart implementation of [RFC 9485] for interoperable regular expressions.
+
+`IRegexp(pattern)` validates the pattern at construction and throws a
+`FormatException` if it is invalid. Reuse the same instance to match multiple
+strings. Patterns and input strings are expected to contain well-formed Unicode.
+
+Use `matches` to check the entire input or `matchesSubstring` to search anywhere
+in the input.
 
 ```dart
 import 'package:iregexp/iregexp.dart';
 
-// An example of using the IRegexp class.
 void main() {
-  final iRegexp = IRegexp('[0-9]+.[0-9]+.[0-9]+');
+  final iRegexp = IRegexp(r'[0-9]+\.[0-9]+\.[0-9]+');
   print(iRegexp.matches('1.2.3')); // true
-  print(iRegexp.matches('foo')); // false
+  print(iRegexp.matches('v1.2.3')); // false
+  print(iRegexp.matchesSubstring('v1.2.3')); // true
 }
 ```
+
+Use `toRegExp()` or `toSubstringRegExp()` to get a Dart `RegExp` for the
+corresponding matching mode. Both preserve groups from the pattern and add no
+capture groups of their own.
 
 [RFC 9485]: https://datatracker.ietf.org/doc/rfc9485/

@@ -27,10 +27,20 @@ class IRegexpGrammarDefinition extends GrammarDefinition<String> {
   ].toChoiceParser();
 
   // quantity = QuantExact [ "," [ QuantExact ] ]
-  Parser<String> quantity() => [
-    quantExact,
-    [char(','), quantExact.optional()].joined().optional(),
-  ].joined();
+  Parser<String> quantity() =>
+      seq2(quantExact, seq2(char(','), quantExact.optional()).optional()).map((
+        bounds,
+      ) {
+        final min = bounds.$1;
+        final upper = bounds.$2;
+        if (upper == null) return min;
+
+        final max = upper.$2;
+        if (max != null && BigInt.parse(min) > BigInt.parse(max)) {
+          throw FormatException('Quantifier lower bound exceeds upper bound');
+        }
+        return '$min,${max ?? ''}';
+      });
 
   // QuantExact = 1*%x30-39 ; '0'-'9'
   final quantExact = digit().plus().joined();
@@ -52,25 +62,30 @@ class IRegexpGrammarDefinition extends GrammarDefinition<String> {
   //  / %x2F-3E ; '/'-'>'
   //  / %x40-5A ; '@'-'Z'
   //  / %x5E-7A ; '^'-'z'
-  //  / %x7E-10FFFF )
+  //  / %x7E-D7FF / %xE000-10FFFF )
   Parser<String> normalChar() => [
+    anyOf(r'^$').map(RegExp.escape),
     range('\x00', '\x27'),
     range('\x2C', '\x2D'),
     range('\x2F', '\x3E'),
     range('\x40', '\x5A'),
     range('\x5E', '\x7A'),
     range('\x7E', '\xFF'),
-    range('\u{100}', '\u{FFFF}'),
+    range('\u0100', '\uD7FF'),
+    range('\uE000', '\uFFFF'),
     surrogatePairs,
   ].toChoiceParser();
 
-  // See https://datatracker.ietf.org/doc/html/draft-ietf-jsonpath-iregexp-04#section-5.3
-  // TODO: remove parenthesis when this is released https://github.com/dart-lang/sdk/issues/52182
-  final dot = char('.').map((_) => r'([^\r\n])');
+  final dot = char('.').map((_) => r'[^\r\n]');
 
   // charClass = "." / SingleCharEsc / charClassEsc / charClassExpr
-  Parser<String> charClass() =>
-      [dot, singleCharEsc, charClassEsc(), charClassExpr()].toChoiceParser();
+  Parser<String> charClass() => [
+    dot,
+    // Dart's Unicode RegExp accepts an escaped hyphen only inside a class.
+    singleCharEsc.map((escape) => escape == r'\-' ? '-' : escape),
+    charClassEsc(),
+    charClassExpr(),
+  ].toChoiceParser();
 
   // SingleCharEsc = "\" ( %x28-2B ; '('-'+'
   //  / %x2D-2E ; '-'-'.'
@@ -96,7 +111,8 @@ class IRegexpGrammarDefinition extends GrammarDefinition<String> {
   Parser<String> charClassExpr() => [
     char('['),
     char('^').optional().flatten(),
-    (char('-') | cce1()).star().flatten(),
+    (char('-') | cce1()).flatten(),
+    cce1().star().flatten(),
     char('-').optional().flatten(),
     char(']'),
   ].toSequenceParser().flatten();
@@ -108,12 +124,13 @@ class IRegexpGrammarDefinition extends GrammarDefinition<String> {
   ].toChoiceParser();
 
   // CCchar = ( %x00-2C / %x2E-5A ; '.'-'Z'
-  //  / %x5E-10FFFF ) / SingleCharEsc
+  //  / %x5E-D7FF / %xE000-10FFFF ) / SingleCharEsc
   Parser<String> ccchar() => [
     range('\x00', '\x2C'),
     range('\x2E', '\x5A'),
     range('\x5E', '\xFF'),
-    range('\u{100}', '\u{FFFF}'),
+    range('\u0100', '\uD7FF'),
+    range('\uE000', '\uFFFF'),
     surrogatePairs,
     singleCharEsc,
   ].toChoiceParser();
