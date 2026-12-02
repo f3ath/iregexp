@@ -70,8 +70,13 @@ class IRegexpGrammarDefinition extends GrammarDefinition<String> {
   final dot = char('.').map((_) => r'([^\r\n])');
 
   // charClass = "." / SingleCharEsc / charClassEsc / charClassExpr
-  Parser<String> charClass() =>
-      [dot, singleCharEsc, charClassEsc(), charClassExpr()].toChoiceParser();
+  Parser<String> charClass() => [
+    dot,
+    // Dart's Unicode RegExp accepts an escaped hyphen only inside a class.
+    singleCharEsc.map((escape) => escape == r'\-' ? '-' : escape),
+    charClassEsc(),
+    charClassExpr(),
+  ].toChoiceParser();
 
   // SingleCharEsc = "\" ( %x28-2B ; '('-'+'
   //  / %x2D-2E ; '-'-'.'

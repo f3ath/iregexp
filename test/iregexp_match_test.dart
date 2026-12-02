@@ -211,6 +211,14 @@ void main() {
     expect(regex.matchesSubstring('ab'), isFalse);
   });
 
+  test('Escaped hyphen outside a character class is literal', () {
+    final regex = IRegexp(r'a\-b');
+    expect(regex.matches('a-b'), isTrue);
+    expect(regex.matches('ab'), isFalse);
+    expect(regex.matchesSubstring('xa-by'), isTrue);
+    expect(regex.matchesSubstring('xaby'), isFalse);
+  });
+
   test('Full and partial match', () {
     final regex = IRegexp(r'ab+');
     expect(regex.toRegExp().hasMatch('ab'), isTrue);
