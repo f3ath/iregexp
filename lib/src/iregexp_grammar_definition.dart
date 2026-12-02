@@ -27,10 +27,20 @@ class IRegexpGrammarDefinition extends GrammarDefinition<String> {
   ].toChoiceParser();
 
   // quantity = QuantExact [ "," [ QuantExact ] ]
-  Parser<String> quantity() => [
-    quantExact,
-    [char(','), quantExact.optional()].joined().optional(),
-  ].joined();
+  Parser<String> quantity() =>
+      seq2(quantExact, seq2(char(','), quantExact.optional()).optional()).map((
+        bounds,
+      ) {
+        final min = bounds.$1;
+        final upper = bounds.$2;
+        if (upper == null) return min;
+
+        final max = upper.$2;
+        if (max != null && BigInt.parse(min) > BigInt.parse(max)) {
+          throw FormatException('Quantifier lower bound exceeds upper bound');
+        }
+        return '$min,${max ?? ''}';
+      });
 
   // QuantExact = 1*%x30-39 ; '0'-'9'
   final quantExact = digit().plus().joined();
